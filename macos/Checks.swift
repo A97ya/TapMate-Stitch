@@ -183,9 +183,12 @@ func verify(_ atlas: Atlas, _ directory: URL) throws {
             q.show(pose)
             let painter = Renderer(atlas)
             let duration = pose.duration.isFinite && pose.duration > 0 ? pose.duration : 1.2
-            let frames = pose == .flip ? 60 : pose.isReaction ? 90 : 10
+            let frames = pose == .flip ? 60 : pose.isReaction ? 270 : 10
             for index in 0..<frames {
-                q.now = 13 + duration * Double(index)/Double(frames)
+                if pose.isReaction {
+                    q.gazeX = [CGFloat(0),-1,1][index/90]
+                    q.now = 13 + duration * Double(index%90)/90
+                } else { q.now = 13 + duration * Double(index)/Double(frames) }
                 if pose == .left || pose == .right {
                     q.lastTap = q.now - 0.08
                     q.taps = Array(repeating:q.lastTap,count:[1,5,10,20][index%4])

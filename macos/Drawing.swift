@@ -75,6 +75,24 @@ struct Atlas {
     }
 }
 
+private func earPose(_ i: Int, _ pose: Pose, _ t: CGFloat, _ clock: CGFloat, _ rate: Int, _ feet: CGFloat) -> CGAffineTransform {
+    let x: CGFloat = i == 0 ? 284 : 668, y: CGFloat = i == 0 ? 437 : 400
+    let k: CGFloat = i == 0 ? 1 : -1
+    var lift: CGFloat = pose == .sleep ? -8 : pose == .dance ? 9 : CGFloat(rate)*1.2
+    if pose.isReaction {
+        let droop: CGFloat = pose == .reunion ? 5 : pose == .determined ? 1 : -7
+        lift += (droop + 2.4*sin(t*6+k)) * envelope(t,CGFloat(pose.duration))
+    }
+    let fold = (pose == .flip || pose == .rocket) ? feet : 0
+    let squish: CGFloat = pose == .sleep ? 0.79 : 1-0.17*fold
+    return around(x,y,k*(lift+1.7*sin(2.25*clock+k)),1-0.16*fold,squish)
+}
+
+// Conservative outer contour of earL, measured in the atlas's logical coordinates.
+private let leftEarEdge = [point(105,60),point(76,86),point(50,126),point(34,172),
+                           point(29,267),point(29,291),point(40,343),point(72,408),
+                           point(132,471),point(211,507),point(286,514)]
+
 struct Rig {
     let world: CGAffineTransform, head: CGAffineTransform, root: CGAffineTransform
     let feet: CGFloat, sitting: Bool
@@ -162,10 +180,15 @@ struct Rig {
             let bottom = lower.applying(base).applying(m).y
             m.ty -= max(0, bottom - (desk ? 268 : 282))
         }
-        world = m
         let tilt: CGFloat = headRoll + (pose == .sleep ? 5 : 0) + 1.6 * pet.gazeX + 1.1 * sin(1.61 * clock)
         let nod: CGFloat = chin + (pose == .sleep ? 16.0 : 0) + 3.8 * sin(clock * 2.25 - 0.6)
         head = CGAffineTransform(translationX:0,y:nod).concatenating(around(480,511,tilt)).concatenating(base)
+        if pose.isReaction {
+            let projection = earPose(0,pose,age,clock,rate,feet).concatenating(head).concatenating(m)
+            let edge = leftEarEdge.reduce(CGFloat.greatestFiniteMagnitude) { min($0,$1.applying(projection).x) }
+            m.tx += max(0, 4 - edge)
+        }
+        world = m
     }
 }
 
@@ -472,16 +495,7 @@ final class Renderer {
                 }
                 layer(r.head) {
                     for i in 0...1 {
-                        let x: CGFloat = i == 0 ? 284 : 668, y: CGFloat = i == 0 ? 437 : 400
-                        let k: CGFloat = i == 0 ? 1 : -1
-                        var lift: CGFloat = pose == .sleep ? -8 : pose == .dance ? 9 : CGFloat(r.rate) * 1.2
-                        if pose.isReaction {
-                            let droop: CGFloat = pose == .reunion ? 5 : pose == .determined ? 1 : -7
-                            lift += (droop + 2.4*sin(t*6+k)) * envelope(t,CGFloat(pose.duration))
-                        }
-                        let fold = (pose == .flip || pose == .rocket) ? r.feet : 0
-                        let squish: CGFloat = pose == .sleep ? 0.79 : 1-0.17*fold
-                        layer(around(x,y,k * (lift + 1.7 * sin(2.25*r.time + k)),1-0.16*fold,squish)) { atlas.draw(i == 0 ? "earL" : "earR") }
+                        layer(earPose(i,pose,t,r.time,r.rate,r.feet)) { atlas.draw(i == 0 ? "earL" : "earR") }
                     }
                 }
             }
