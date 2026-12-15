@@ -35,11 +35,17 @@ bundle="$work/TapMate.app"
 identifier() { /usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$1/Contents/Info.plist"; }
 [[ $(identifier "$bundle") == 'com.github.a97ya.tapmate-stitch' ]]
 codesign --verify --deep --strict "$bundle"
-lipo "$bundle/Contents/MacOS/TapMate" -verify_arch arm64 x86_64
+architectures=$(/usr/bin/file -b "$bundle/Contents/MacOS/TapMate")
+[[ "$architectures" == *arm64* && "$architectures" == *x86_64* ]] || { echo 'Expected a universal app.' >&2; exit 1; }
 if [[ -e "$dest" || -L "$dest" ]]; then
     if [[ -L "$dest" || $(identifier "$dest") != 'com.github.a97ya.tapmate-stitch' ]]; then
         echo "Refusing to replace a different application at $dest" >&2
         exit 1
+    fi
+    if diff -qr "$bundle" "$dest" >/dev/null; then
+        echo "TapMate is already installed: $dest"
+        if [[ $launch == 1 ]]; then open "$dest"; fi
+        exit 0
     fi
     if pgrep -x TapMate >/dev/null; then echo 'Quit TapMate before upgrading.' >&2; exit 1; fi
     backup="$target/.TapMate-previous-$(uuidgen).app"
@@ -48,7 +54,3 @@ fi
 mv "$bundle" "$dest"
 echo "TapMate ready: $dest"
 if [[ $launch == 1 ]]; then open "$dest"; fi
-    if diff -qr "$bundle" "$dest" >/dev/null; then
-        echo "TapMate is already installed: $dest"
-        if [[ $launch == 1 ]]; then open "$dest"; fi
-        exit 0

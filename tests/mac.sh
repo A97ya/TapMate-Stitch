@@ -15,6 +15,11 @@ exe="$dest/TapMate.app/Contents/MacOS/TapMate"
 test -s "$dir/profile/progress.json"
 cp "$dir/profile/progress.json" "$dir/original"
 "${install[@]}"
+if compgen -G "$dest/.TapMate-previous-*.app" >/dev/null; then echo 'Unnecessary backup.' >&2; exit 1; fi
+touch "$dest/TapMate.app/old-build"
+"${install[@]}"
+test ! -e "$dest/TapMate.app/old-build"
+test -e "$dest"/.TapMate-previous-*.app/old-build
 cmp "$dir/original" "$dir/profile/progress.json"
 test -x "$exe"
 shasum -a 256 "$archive"
