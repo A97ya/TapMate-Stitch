@@ -1,0 +1,44 @@
+name: Desktop builds
+on:
+  push:
+    paths:
+      - 'macos/**'
+      - 'windows/**'
+      - 'assets/**'
+      - 'tests/**'
+      - 'install.*'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  macos:
+    name: macOS build, local install and rendering
+    runs-on: macos-15
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify app and installer in a temporary home
+        run: bash tests/mac.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TapMate-Stitch-macOS
+          path: dist/TapMate-Stitch-macOS.zip
+          if-no-files-found: error
+  windows:
+    name: Windows build, local install and rendering
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify Windows build and isolated upgrade
+        shell: powershell
+        run: .\tests\windows.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TapMate-Stitch-Windows
+          path: windows/TapMate.exe
+          if-no-files-found: error
