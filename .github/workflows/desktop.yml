@@ -12,8 +12,8 @@ permissions:
   contents: read
 jobs:
   macos:
-    name: macOS Apple silicon build and rendering
-    runs-on: macos-15
+    name: macOS Intel build and rendering
+    runs-on: macos-15-intel
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -28,10 +28,10 @@ jobs:
             dist/TapMate-Stitch-macOS.zip
             dist/TapMate-Stitch-preview.png
           if-no-files-found: error
-  intel:
-    name: macOS Intel installation and rendering
+  apple:
+    name: macOS Apple silicon installation and rendering
     needs: macos
-    runs-on: macos-15-intel
+    runs-on: xcode-27
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -41,12 +41,12 @@ jobs:
         with:
           name: TapMate-Stitch-macOS
           path: dist
-      - name: Test the same universal app on Intel
+      - name: Test the same universal app on Apple silicon
         run: bash tests/mac.sh --existing
   release:
     name: Publish verified macOS app
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [macos, intel]
+    needs: [macos, apple]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
