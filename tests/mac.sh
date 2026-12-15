@@ -1,7 +1,8 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-bash macos/build.sh
+if [[ ${1:-} != --existing ]]; then bash macos/build.sh; fi
+echo "Testing on $(uname -m)"
 dir=$(mktemp -d)
 trap 'rm -rf "$dir"' EXIT
 dest="$dir/Applications 测试"
@@ -16,6 +17,7 @@ cp "$dir/profile/progress.json" "$dir/original"
 "${install[@]}"
 cmp "$dir/original" "$dir/profile/progress.json"
 test -x "$exe"
+shasum -a 256 "$archive"
 mkdir -p "$dir/conflict/TapMate.app"
 touch "$dir/conflict/TapMate.app/sentinel"
 if bash scripts/install-macos.sh --archive "$archive" --install-dir "$dir/conflict" --no-launch 2>/dev/null; then

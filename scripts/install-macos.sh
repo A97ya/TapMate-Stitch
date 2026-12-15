@@ -48,3 +48,7 @@ fi
 mv "$bundle" "$dest"
 echo "TapMate ready: $dest"
 if [[ $launch == 1 ]]; then open "$dest"; fi
+    if diff -qr "$bundle" "$dest" >/dev/null; then
+        echo "TapMate is already installed: $dest"
+        if [[ $launch == 1 ]]; then open "$dest"; fi
+        exit 0
