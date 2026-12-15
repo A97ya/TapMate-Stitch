@@ -1,0 +1,24 @@
+# Local build products, editor state and progress
+.DS_Store
+Thumbs.db
+*.lnk
+*.user
+*.pdb
+*.obj
+*.app/
+*.dSYM/
+.vscode/
+.idea/
+.vs/
+**/bin/
+**/obj/
+/build/
+/dist/
+__pycache__/
+*.pyc
+buddy.xml*
+*.log
+.env*
+*.p12
+*.mobileprovision
+*.pem
