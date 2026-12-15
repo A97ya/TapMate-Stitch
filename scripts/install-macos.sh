@@ -35,7 +35,7 @@ bundle="$work/TapMate.app"
 identifier() { /usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$1/Contents/Info.plist"; }
 [[ $(identifier "$bundle") == 'com.github.a97ya.tapmate-stitch' ]]
 codesign --verify --deep --strict "$bundle"
-lipo -verify_arch arm64 x86_64 "$bundle/Contents/MacOS/TapMate"
+lipo "$bundle/Contents/MacOS/TapMate" -verify_arch arm64 x86_64
 if [[ -e "$dest" || -L "$dest" ]]; then
     if [[ -L "$dest" || $(identifier "$dest") != 'com.github.a97ya.tapmate-stitch' ]]; then
         echo "Refusing to replace a different application at $dest" >&2

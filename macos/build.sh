@@ -23,8 +23,8 @@ for arch in arm64 x86_64; do
 done
 exe="$app/Contents/MacOS/TapMate"
 lipo -create "$work/arm64" "$work/x86_64" -output "$exe"
-lipo -verify_arch arm64 x86_64 "$exe"
-lipo -archs "$exe"
+lipo "$exe" -verify_arch arm64 x86_64
+lipo "$exe" -archs
 codesign --force --sign - --timestamp=none "$app"
 codesign --verify --deep --strict --verbose=2 "$app"
 ditto -c -k --keepParent "$app" "$work/TapMate-Stitch-macOS.zip"
