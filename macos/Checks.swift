@@ -197,16 +197,20 @@ func verify(_ atlas: Atlas, _ directory: URL) throws {
                 context.clear(CGRect(x:-padding,y:-padding,width:width,height:height))
                 painter.draw(q)
                 context.flush()
-                var solid = 0, outside = 0
+                // This render omits the caption so a covered ear cannot hide behind it.
+                let safeTop = pose.isReaction ? padding + Int(Renderer.captionY(q)) + 21 : padding
+                var solid = 0, outside = 0, underCaption = 0
                 for y in 0..<height {
                     for x in 0..<width where pixels[(y*width+x)*4+3] > 110 {
                         solid += 1
+                        if y < safeTop { underCaption += 1 }
                         if x < padding || x >= width-padding || y < padding || y >= height-padding { outside += 1 }
                     }
                 }
                 let frame = "\(pose.rawValue) desk=\(desk) frame \(index)"
                 try expect(solid > 7500, "empty render \(frame) area=\(solid)")
                 try expect(outside == 0, "clipped \(frame) pixels=\(outside)")
+                try expect(underCaption == 0, "caption overlap \(frame) pixels=\(underCaption)")
                 try expect(painter.centers.count == 2 && painter.centers.allSatisfy { $0.x.isFinite && $0.y.isFinite }, "wrists \(frame)")
                 if pose == .coffee || pose == .sleepy {
                     let span = painter.centers[1].x - painter.centers[0].x
@@ -226,5 +230,6 @@ func verify(_ atlas: Atlas, _ directory: URL) throws {
             }
         }
     }
+    print("PASS mood caption clearance, three gaze directions")
     print("PASS \(Pose.allCases.count) poses, desk on/off, \(count) rendered frames")
 }

@@ -2,11 +2,11 @@
 
 史迪仔会跟着你敲键盘、看鼠标。赶稿时他会跟着冒汗，你停下来摸摸他的头，他也会往你手边蹭。
 
-**[下载 Mac 版 1.1.0](https://github.com/A97ya/TapMate-Stitch/releases/download/v1.1.0/TapMate-Stitch-macOS.zip)**　·　[校验文件](https://github.com/A97ya/TapMate-Stitch/releases/download/v1.1.0/SHA256SUMS)　·　[发布页](https://github.com/A97ya/TapMate-Stitch/releases/tag/v1.1.0)
+**[下载 Mac 版 1.1.1](https://github.com/A97ya/TapMate-Stitch/releases/download/v1.1.1/TapMate-Stitch-macOS.zip)**　·　[校验文件](https://github.com/A97ya/TapMate-Stitch/releases/download/v1.1.1/SHA256SUMS)　·　[发布页](https://github.com/A97ya/TapMate-Stitch/releases/tag/v1.1.1)
 
 支持 macOS 12 及以上，同一个安装包适用于 Apple 芯片和 Intel Mac。非官方同人项目。
 
-![Mac 版实际渲染的七种情绪](https://github.com/A97ya/TapMate-Stitch/releases/download/v1.1.0/TapMate-Stitch-preview.png)
+![Mac 版实际渲染的七种情绪](https://github.com/A97ya/TapMate-Stitch/releases/download/v1.1.1/TapMate-Stitch-preview.png)
 
 ## 一句话部署
 
@@ -17,7 +17,7 @@
 助手可以执行下面的命令。如果已有旧版在运行，请先从菜单栏正常退出。命令会校验安装脚本和下载包，将应用安装到 `~/Applications/TapMate.app` 并启动。更新时保留旧应用的隐藏备份。
 
 ```bash
-bash -c 'set -eu; f=$(mktemp); cleanup() { rm -f "$f"; }; trap cleanup EXIT; curl -fsSL --retry 2 https://raw.githubusercontent.com/A97ya/TapMate-Stitch/v1.1.0/scripts/install-macos.sh -o "$f"; echo "b0dabfab396464c5b0b1337d228eff7cc03c717beecc19d3d62d1913925e5a9b  $f" | shasum -a 256 -c -; bash "$f"'
+bash -c 'set -eu; f=$(mktemp); cleanup() { rm -f "$f"; }; trap cleanup EXIT; curl -fsSL --retry 2 https://raw.githubusercontent.com/A97ya/TapMate-Stitch/v1.1.1/scripts/install-macos.sh -o "$f"; echo "bb08c50b07f7ecfb46a3316dd59e402070d7c3454e16490b5873560241e8c2fc  $f" | shasum -a 256 -c -; bash "$f"'
 ```
 
 也可以手动下载并解压，移动到个人“应用程序”文件夹后打开。应用使用临时签名，未经 Apple 公证。首次打开可能被系统拦截，请核对来源和校验值后参考 [Apple 打开未公证应用的说明](https://support.apple.com/zh-cn/guide/mac-help/mh40616/mac)。

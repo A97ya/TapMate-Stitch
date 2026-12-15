@@ -132,7 +132,8 @@ struct Rig {
             let jump = arc((age-0.19)/0.76)
             let cuddle = envelope(age-0.76, 2.34)
             scale += 0.11*jump + 0.059*cuddle
-            dy += 6*arc(age/0.22) - 26*jump - 6*cuddle
+            // The forward scale already lifts the tips of the ears by about 24 pt.
+            dy += 6*arc(age/0.22) - 10*jump - 6*cuddle
             squeeze = 0.09*(arc(age/0.22) + arc((age-0.91)/0.26))
             headRoll = 6*sin(age*6)*amount
         case .shy:
@@ -457,6 +458,9 @@ final class Renderer {
             }
         }
     }
+    static func captionY(_ p: Pet) -> CGFloat {
+        p.pose.isReaction || !p.choices.isEmpty ? 21 : 61
+    }
     static func button(_ i: Int, _ n: Int) -> CGRect {
         let w: CGFloat = n == 3 ? 103 : n == 2 ? 144 : 129
         return CGRect(x:180 - (w+6)*CGFloat(n)/2 + CGFloat(i)*(w+6)+3,y:44,width:w,height:35)
@@ -571,7 +575,7 @@ final class Renderer {
             pill(CGRect(x:65,y:42,width:230,height:35),mint)
             text("戳泡泡  \(p.score) 个 · \(max(0,Int(ceil(end-p.now)))) 秒",180,60)
         } else if !p.line.isEmpty {
-            let cy: CGFloat = p.choices.isEmpty ? 61 : 21
+            let cy = Self.captionY(p)
             pill(CGRect(x:16,y:cy-17,width:328,height:34),cream)
             text(p.line,180,cy)
             for i in p.choices.indices {

@@ -23,7 +23,7 @@ cleanup() {
 }
 trap cleanup EXIT
 if [[ -z "$archive" ]]; then
-    base='https://github.com/A97ya/TapMate-Stitch/releases/download/v1.1.0'
+    base='https://github.com/A97ya/TapMate-Stitch/releases/download/v1.1.1'
     archive="$work/TapMate-Stitch-macOS.zip"
     curl -fsSL --retry 2 "$base/TapMate-Stitch-macOS.zip" -o "$archive"
     curl -fsSL --retry 2 "$base/SHA256SUMS" -o "$work/SHA256SUMS"
@@ -34,7 +34,7 @@ ditto -x -k "$archive" "$work"
 bundle="$work/TapMate.app"
 identifier() { /usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$1/Contents/Info.plist"; }
 [[ $(identifier "$bundle") == 'com.github.a97ya.tapmate-stitch' ]]
-[[ $(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$bundle/Contents/Info.plist") == '1.1.0' ]]
+[[ $(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$bundle/Contents/Info.plist") == '1.1.1' ]]
 codesign --verify --deep --strict "$bundle"
 architectures=$(/usr/bin/file -b "$bundle/Contents/MacOS/TapMate")
 [[ "$architectures" == *arm64* && "$architectures" == *x86_64* ]] || { echo 'Expected a universal app.' >&2; exit 1; }
