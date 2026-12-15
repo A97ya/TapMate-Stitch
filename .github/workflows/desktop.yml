@@ -1,0 +1,91 @@
+name: Stitch for macOS
+on:
+  push:
+    paths:
+      - 'macos/**'
+      - 'assets/**'
+      - 'scripts/**'
+      - 'tests/**'
+      - '.github/workflows/desktop.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  macos:
+    name: macOS Apple silicon build and rendering
+    runs-on: macos-26
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Build universal app and check installation in a temporary home
+        run: bash tests/mac.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: TapMate-Stitch-macOS
+          path: |
+            dist/TapMate-Stitch-macOS.zip
+            dist/TapMate-Stitch-preview.png
+          if-no-files-found: error
+  intel:
+    name: macOS Intel installation and rendering
+    needs: macos
+    runs-on: macos-15-intel
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: TapMate-Stitch-macOS
+          path: dist
+      - name: Test the same universal app on Intel
+        run: bash tests/mac.sh --existing
+  release:
+    name: Publish verified macOS app
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [macos, intel]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: TapMate-Stitch-*
+          merge-multiple: true
+          path: verified
+      - name: Publish the tested Mac binary and preview with checksums
+        working-directory: verified
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if gh release view v1.1.0 >/dev/null 2>&1; then exit 0; fi
+          sha256sum TapMate-Stitch-macOS.zip TapMate-Stitch-preview.png > SHA256SUMS
+          gh release create v1.1.0 TapMate-Stitch-macOS.zip TapMate-Stitch-preview.png SHA256SUMS \
+            --target "$GITHUB_SHA" --title "TapMate · 毛绒史迪仔 1.1.0 · Mac 情绪版" \
+            --notes "新增赶工、抱头偷看、画圈转晕、咖啡休息、深夜抱枕、久别重逢和摸头害羞。右键选择表情预览可随时体验。连续删除检测默认关闭。支持 macOS 12+ 的 Apple 芯片和 Intel Mac，使用临时签名，未经 Apple 公证。"
+  public-download:
+    name: Install the public release on macOS
+    needs: release
+    runs-on: macos-26
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Verify the anonymous download and launch in an isolated profile
+        run: |
+          set -euo pipefail
+          dir=$(mktemp -d)
+          trap 'rm -rf "$dir"' EXIT
+          curl -fsSL --retry 3 "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/v1.1.0/scripts/install-macos.sh" -o "$dir/install.sh"
+          cmp scripts/install-macos.sh "$dir/install.sh"
+          bash "$dir/install.sh" --install-dir "$dir/Applications" --no-launch
+          "$dir/Applications/TapMate.app/Contents/MacOS/TapMate" --smoke "$dir/profile"
+          test -s "$dir/profile/progress.json"
+          echo "PASS public release install and launch"
